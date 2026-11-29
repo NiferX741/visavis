@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Visavis</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#accueil" id="go-home">
+      <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true">
+        <rect x="3" y="6" width="16" height="16" rx="2" fill="none" stroke="#dff25a" stroke-width="2"/>
+        <rect x="13" y="10" width="16" height="16" rx="2" fill="#14150f" stroke="#f4f2ea" stroke-width="2"/>
+      </svg>
+      <span>visavis</span>
+    </a>
+    <p class="top-meta" id="top-meta">Connexion…</p>
+  </header>
+
+  <main id="screen-home">
+    <div class="wrap">
+      <div id="home-host" class="banner" hidden>
+        <p>Le partage de cet écran est en cours.</p>
+        <div class="banner-actions">
+          <button type="button" class="btn tiny" id="home-open-host">Ouvrir la session</button>
+          <button type="button" class="btn danger tiny" id="home-stop-host">Couper</button>
+        </div>
+      </div>
+      <div id="home-viewer" class="banner" hidden>
+        <p id="home-viewer-text">Une connexion est en cours.</p>
+        <div class="banner-actions">
+          <button type="button" class="btn tiny" id="home-open-viewer">Revenir à l'écran</button>
+          <button type="button" class="btn danger tiny" id="home-stop-viewer">Couper</button>
+        </div>
+      </div>
+      <p id="home-error" class="alert" hidden role="alert"></p>
+      <p class="eyebrow">De PC à PC</p>
+      <h1>L'écran d'à côté, sur le vôtre.</h1>
+      <p class="lede">Visavis relie deux ordinateurs directement. Pas de compte, pas de serveur au milieu : une adresse, un code à six caractères, puis une acceptation sur la machine qui partage.</p>
+      <div class="choices">
+        <button type="button" class="choice" id="choose-host">
+          <span class="choice-kicker">01</span>
+          <span class="choice-title">Partager ce PC</span>
+          <span class="choice-text">Vous affichez un code. Rien ne part tant que vous n'avez pas accepté la demande.</span>
+        </button>
+        <button type="button" class="choice" id="choose-viewer">
+          <span class="choice-kicker">02</span>
+          <span class="choice-title">Contrôler un PC</span>
+          <span class="choice-text">Vous saisissez l'adresse et le code affichés sur l'autre ordinateur.</span>
+        </button>
+      </div>
+      <div class="facts">
+        <p><strong>Direct</strong>Les images vont d'un PC à l'autre. Aucun relais ne les voit.</p>
+        <p><strong>Visible</strong>Fermer cette fenêtre coupe le partage en quelques secondes.</p>
+        <p><strong>Limité</strong>L'écran principal, une personne à la fois.</p>
+      </div>
+      <p class="foot" id="version"></p>
+    </div>
+  </main>
+
+  <main id="screen-host" hidden>
+    <div class="wrap">
+      <button type="button" class="back" id="host-back">← Accueil</button>
+      <section id="host-setup">
+        <p class="eyebrow">Partager cet ordinateur</p>
+        <h1>Un code, puis vous décidez.</h1>
+        <p class="lede">Le partage n'écoute qu'après ce bouton. Chaque demande s'affiche ici, avec l'adresse de l'autre PC.</p>
+        <form id="host-form" class="card">
+          <div class="field">
+            <span>Débit</span>
+            <div class="segment" role="radiogroup" aria-label="Qualité du flux">
+              <button type="button" data-profile="fluide" aria-pressed="false">Fluide</button>
+              <button type="button" data-profile="net" aria-pressed="true">Net</button>
+              <button type="button" data-profile="fin" aria-pressed="false">Fin</button>
+            </div>
+            <p class="hint" id="profile-hint">Quatorze images par seconde. Le bon réglage sur un réseau local.</p>
+          </div>
+          <label class="field" for="host-port">
+            Port
+            <input id="host-port" name="port" type="number" min="1" max="65535" value="47520" inputmode="numeric" required>
+          </label>
+          <p class="hint">L'autre PC devra pouvoir joindre ce port. Même réseau, VPN, ou redirection sur la box.</p>
+          <div id="setup-addrs"></div>
+          <label class="check">
+            <input id="allow-control" type="checkbox" checked>
+            <span>Autoriser la souris et le clavier</span>
+          </label>
+          <p class="hint">Décochez pour ne montrer que l'écran, sans prise de contrôle.</p>
+          <p class="hint warn">Le flux passe en clair. Restez sur un réseau auquel vous faites confiance.</p>
+          <p id="host-error" class="alert" hidden role="alert"></p>
+          <button class="btn primary" id="host-start" type="submit">Commencer le partage</button>
+        </form>
+      </section>
+      <section id="host-session" hidden>
+        <div class="host-grid">
+          <div>
+            <p class="status-line"><span id="host-dot" class="dot"></span><span id="host-peer-line"></span></p>
+            <p class="eyebrow">Code de session</p>
+            <p class="code" id="session-code"></p>
+            <button type="button" class="btn tiny" id="copy-code">Copier le code</button>
+            <p class="hint">À dicter ou à recopier sur l'autre PC. Sans I, O, 0 ni 1.</p>
+            <h2>Adresses de ce PC</h2>
+            <div id="addr-list"></div>
+            <p class="hint" id="host-mode"></p>
+            <p class="hint" id="host-stats"></p>
+            <button type="button" class="btn danger" id="host-stop">Couper le partage</button>
+          </div>
+          <div>
+            <p class="eyebrow">Aperçu partagé</p>
+            <div class="preview" id="preview">
+              <canvas id="preview-canvas"></canvas>
+              <p id="preview-wait" class="stage-msg">Préparation de l'aperçu…</p>
+            </div>
+            <p class="hint">C'est l'écran principal, tel que l'autre PC le reçoit.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <main id="screen-viewer" hidden>
+    <div class="wrap" id="viewer-setup-wrap">
+      <button type="button" class="back" id="viewer-back">← Accueil</button>
+      <p class="eyebrow">Contrôler un autre PC</p>
+      <h1>Adresse, code, et c'est tout.</h1>
+      <form id="viewer-form" class="card narrow">
+        <div class="split">
+          <label class="field" for="viewer-host">
+            Adresse du PC
+            <input id="viewer-host" name="host" type="text" autocomplete="off" spellcheck="false" placeholder="192.168.1.20" required>
+          </label>
+          <label class="field" for="viewer-port">
+            Port
+            <input id="viewer-port" name="port" type="number" min="1" max="65535" value="47520" inputmode="numeric" required>
+          </label>
+        </div>
+        <label class="field" for="viewer-code">
+          Code
+          <input id="viewer-code" name="code" type="text" autocomplete="off" spellcheck="false" autocapitalize="characters" placeholder="ABC DEF" required>
+        </label>
+        <p id="local-warn" class="hint warn" hidden>Cible : cet ordinateur. Le pilotage est coupé pour éviter que la souris ne se contrôle elle-même. Cochez l'envoi seulement si vous le voulez vraiment.</p>
+        <label class="check">
+          <input id="want-control" type="checkbox">
+          <span>Envoyer la souris et le clavier</span>
+        </label>
+        <p id="viewer-error" class="alert" hidden role="alert"></p>
+        <button class="btn primary" id="viewer-connect" type="submit">Se connecter</button>
+      </form>
+    </div>
+    <section id="viewer-wait" class="wrap" hidden>
+      <div class="card narrow">
+        <p class="eyebrow">Connexion</p>
+        <h2 id="wait-title">Connexion au PC…</h2>
+        <p id="wait-text"></p>
+        <button type="button" class="btn ghost" id="wait-cancel">Annuler</button>
+      </div>
+    </section>
+    <section id="viewer-live" hidden>
+      <header class="toolbar">
+        <div class="status-line">
+          <span class="dot live"></span>
+          <span id="live-peer">Écran distant</span>
+        </div>
+        <span class="stat" id="live-latency">— ms</span>
+        <span class="stat" id="live-fps">— img/s</span>
+        <span class="spacer"></span>
+        <label class="check tight">
+          <input id="live-control" type="checkbox">
+          <span>Piloter</span>
+        </label>
+        <button type="button" class="btn tiny" id="release-keys" hidden>Rendre le clavier</button>
+        <button type="button" class="btn danger" id="viewer-stop">Couper</button>
+      </header>
+      <p id="readonly-note" class="hint warn bar" hidden>L'autre PC n'autorise pas la souris ni le clavier. Vous voyez l'écran, sans le piloter.</p>
+      <div id="stage" class="stage">
+        <canvas id="remote"></canvas>
+        <div id="reticle" hidden></div>
+        <p id="live-wait" class="stage-msg">En attente de la première image…</p>
+      </div>
+      <button type="button" class="key-banner" id="key-banner">Cliquez l'image pour envoyer le clavier. Cliquez cette ligne pour le reprendre.</button>
+    </section>
+  </main>
+
+  <dialog id="ask" aria-labelledby="ask-title">
+    <p class="eyebrow">Demande d'accès</p>
+    <h2 id="ask-title">Accepter cette prise en main ?</h2>
+    <p><strong id="ask-name">Un PC</strong> se présente depuis <strong id="ask-ip">—</strong>.</p>
+    <p class="hint">Le nom est choisi par l'autre ordinateur. Fiez-vous à l'adresse si vous avez un doute. Acceptez seulement si vous attendez cette personne : elle verra l'écran et, si vous l'avez autorisé, pourra utiliser la souris et le clavier.</p>
+    <p class="hint">Sans réponse, refus dans <strong id="ask-count">30</strong> s.</p>
+    <div class="dialog-actions">
+      <button type="button" class="btn ghost" id="ask-no" autofocus>Refuser</button>
+      <button type="button" class="btn primary" id="ask-yes">Accepter</button>
+    </div>
+  </dialog>
+  <p id="live-region" class="sr" aria-live="polite"></p>
+  <script src="/app.js" defer></script>
+</body>
+</html>

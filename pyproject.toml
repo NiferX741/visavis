@@ -1,0 +1,25 @@
+[project]
+name = "visavis"
+version = "1.0.0"
+description = "Contrôle d'écran de PC à PC, en connexion directe."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "aiohttp>=3.10,<4",
+  "mss>=9.0,<11",
+  "pillow>=10,<12",
+  "pynput>=1.7,<2",
+]
+
+[project.scripts]
+visavis = "visavis.__main__:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["visavis"]
+
+[tool.setuptools.package-data]
+visavis = ["web/*"]

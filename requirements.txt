@@ -1,0 +1,4 @@
+aiohttp>=3.10,<4
+mss>=9.0,<11
+pillow>=10,<12
+pynput>=1.7,<2
